@@ -1,0 +1,9 @@
+import React from 'react';
+import {Check} from 'lucide-react';
+/** Shared editor fields for new writing and the isolated revision dialog. */
+export function WritingFields({id,en,title,content,mode,timestamp,timestampLabel,format,autoTitle,error,editor,onChange}:{id:string;en:boolean;title:string;content:string;mode:string;timestamp?:number;timestampLabel:string;format:(n:number)=>string;autoTitle:string;error:boolean;editor:React.RefObject<HTMLTextAreaElement|null>;onChange:(value:{title?:string;content?:string})=>void}){
+ const L=(ko:string,eng:string)=>en?eng:ko;
+ return <><div className="draft-title-group draft-title"><div className="draft-field-heading"><div className="draft-title-label"><label htmlFor={`${id}-title`}>{L('제목','Title')}</label><span className="muted draft-mode" role="status">{mode}</span></div>{timestamp!==undefined&&<span className="small muted draft-edited-at">{timestampLabel}<time dateTime={new Date(timestamp).toISOString()}>{format(timestamp)}</time></span>}</div><input id={`${id}-title`} maxLength={80} value={title} aria-describedby={!title.trim()?`${id}-title-help`:undefined} placeholder={L('제목을 입력하세요 (선택)','Enter a title (optional)')} onChange={e=>onChange({title:e.target.value})}/>{!title.trim()&&<p className="small muted draft-auto-title" id={`${id}-title-help`}>{L('자동 제목: ','Automatic title: ')}{autoTitle}</p>}</div>
+ <div className="draft-field-heading draft-body-heading"><label htmlFor={`${id}-body`}>{L('본문','Body')}</label><div className="draft-meta"><span className="save-state" role="status"><Check size={13}/>{error?L('저장 확인 필요','Check storage'):L('이 기기에 자동 저장됨','Autosaved on this device')}</span><span className="draft-count">{content.length.toLocaleString()} / 30,000</span></div></div>
+ <textarea id={`${id}-body`} ref={editor} className="letter-editor" maxLength={30000} value={content} onChange={e=>onChange({content:e.target.value})}/></>;
+}

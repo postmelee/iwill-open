@@ -1,0 +1,6 @@
+import {it,expect} from 'vitest';
+import {allowedTester,legacyWriteBlocked} from '../worker/access';
+it('staging denies unspecified testers and normalizes email',()=>{expect(allowedTester({APP_ENV:'staging'},'a@example.com')).toBe(false);expect(allowedTester({APP_ENV:'staging',TESTER_EMAILS:' a@example.com '},'A@example.com')).toBe(true);expect(allowedTester({APP_ENV:'staging',TESTER_EMAILS:'a@example.com'},'b@example.com')).toBe(false);});
+it('blocks legacy write endpoints while preserving reads and private encrypted upload',()=>{for(const path of ['/api/draft','/api/versions','/api/settings','/api/recipients/abc'])expect(legacyWriteBlocked({LEGACY_WRITES:'false'},path,'POST')).toBe(true);expect(legacyWriteBlocked({LEGACY_WRITES:'false'},'/api/state','GET')).toBe(false);expect(legacyWriteBlocked({LEGACY_WRITES:'false'},'/api/private/owner/arm','POST')).toBe(false);expect(legacyWriteBlocked({},'/api/draft','PUT')).toBe(false);});
+
+it('signup requires an explicit recognized environment',()=>{for(const APP_ENV of [undefined,'prod','stagng',''])expect(allowedTester({APP_ENV},'a@example.com')).toBe(false);for(const APP_ENV of ['local','production'])expect(allowedTester({APP_ENV},'a@example.com')).toBe(true);});

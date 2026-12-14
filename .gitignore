@@ -1,0 +1,16 @@
+node_modules/
+dist/
+domain-dist/
+.wrangler/
+.dev.vars
+.env*
+!.env.example
+test-results/
+.dev.vars.*
+.secrets/
+oauth-client*.json
+client_secret*.json
+
+.release-private/
+
+.DS_Store

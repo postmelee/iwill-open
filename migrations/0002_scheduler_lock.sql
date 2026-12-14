@@ -1,0 +1,1 @@
+CREATE TABLE scheduler_locks (user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, owner TEXT NOT NULL, expires_at INTEGER NOT NULL);

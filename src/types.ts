@@ -1,0 +1,5 @@
+export type Version={id:string;content:string;label:string;created_at:number};
+export type Recipient={id:string;name:string;email:string;verified_at:number|null};
+export type Mail={id:string;kind:string;recipient:string;subject:string;body:string;actionUrl:string|null;aboutUrl?:string;faqUrl?:string;created_at:number};
+export type Settings={timezone:string;reflection_months:number;checkin_months:number;reflection_anchor:number;checkin_anchor:number;reflection_days:number;checkin_days:number;inactivity_days:number;grace_days:number;armed:number;version_id:string|null;version_mode:'fixed'|'latest';warning_at:number|null;last_reminder_at:number|null;released_at:number|null;next_reflection_at:number;next_checkin_at:number};
+export type State={legal?:import('../shared/legal').LegalState;user:{id:string;name:string;email:string;locale:string;last_activity_at:number;clock_offset:number};now:number;draft:{content:string;title:string;updated_at:number}|null;versions:Version[];recipients:Recipient[];deliveries:Mail[];settings:Settings;events:{id:string;kind:string;created_at:number}[]};
