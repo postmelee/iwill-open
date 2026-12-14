@@ -1,4 +1,5 @@
 import {availabilityCopy} from '../shared/availability';
+import {resolveInitialLocale,stripLocaleParam} from '../shared/locale';
 import {AccountConsent} from './AccountConsent';
 import {MailPreferences} from './MailPreferences';
 import {isStorageRoute} from '../shared/storage-navigation';
@@ -37,7 +38,7 @@ async function api(path:string,method='GET',body?:unknown){
 }
 const routes=['home','write','versions','people','settings','inbox','faq','about','blog'];
 function App(){
- const [locale,setLocale]=useState(localStorage.getItem('iwill-locale')||'ko');
+ const [locale,setLocale]=useState(()=>resolveInitialLocale({search:location.search,stored:localStorage.getItem('iwill-locale'),languages:navigator.languages,language:navigator.language}));
  const en=locale==='en', L=(ko:string,eng:string)=>en?eng:ko;
  const [theme,setTheme]=useState(localStorage.getItem('iwill-theme')||'light');
  const [route,setRoute]=useState(location.hash.slice(1)||'home');
@@ -106,6 +107,7 @@ function App(){
   if(new URLSearchParams(location.search).get('auth')==='not_allowed')setError(L('이용이 허용된 Google 계정으로 로그인해주세요.','Sign in with an approved Google account.'));
   if(new URLSearchParams(location.search).get('auth')==='failed')setError(L('Google 로그인 확인에 실패했습니다. 다시 시도해주세요.','Google sign-in could not be verified. Please try again.'));
   if(action&&token.current){history.replaceState({},'',location.pathname+location.hash);api(`/action?token=${encodeURIComponent(token.current)}`).then(result=>{setAction(result.purpose);setActionState('ready');}).catch(()=>setActionState('expired'));}
+  else{const clean=stripLocaleParam(location.pathname,location.search,location.hash);if(clean)history.replaceState({},'',clean);}
  },[]);
  useEffect(()=>{if(!notice)return;const t=setTimeout(()=>setNotice(''),4500);return()=>clearTimeout(t);},[notice]);
  useEffect(()=>{if(mail)dialogRef.current?.showModal();},[mail]);
@@ -152,9 +154,9 @@ function App(){
   if(entry.kind==='version'&&entry.referenceId)go(`versions/${encodeURIComponent(entry.referenceId)}`);
   if(entry.kind==='mail')setMail(data?.deliveries.find(m=>m.id===entry.referenceId)||null);
  };
- const authBox=<section className="auth-box"><Mail size={26}/><h2>{L('로그인','Sign in')}</h2><p>{L('Google 계정으로 로그인하세요. 다른 기기에서 저장한 글은 암호화 동기화로 가져올 수 있습니다.','Sign in with Google. Use encrypted sync to open writing saved on your other devices.')}</p>
+ const authBox=<section className="auth-box"><Mail size={26}/><h2>{L('로그인','Sign in')}</h2><p>{L('Google 계정으로 로그인하고 시작하세요. 작성한 글은 이 브라우저에 저장되며, 다른 기기에서 이어 쓰려면 암호화 동기화를 켤 수 있습니다.','Sign in with Google to get started. Your writing stays in this browser, and you can turn on encrypted sync to continue on other devices.')}</p>
   <p className="small muted">{availabilityCopy[en?'en':'ko']}</p>
-  <p className="small muted"><a href="#privacy">{L('개인정보처리방침','Privacy notice')}</a> · <a href="#terms">{L('이용약관','Terms of use')}</a></p>
+  <p className="small muted"><a href="#home">{L('사용 방법','How it works')}</a> · <a href="#faq">{L('자주 묻는 질문','FAQ')}</a> · <a href="#privacy">{L('개인정보처리방침','Privacy notice')}</a> · <a href="#terms">{L('이용약관','Terms of use')}</a></p>
   {config.google?<a className="button primary" href={`/api/auth/google?timezone=${encodeURIComponent(browserTimezone())}&return=${encodeURIComponent(loginReturn(route))}`}>{L('Google로 계속하기','Continue with Google')}</a>:<button disabled>{L('Google 로그인 · 설정 필요','Google sign-in · setup required')}</button>}
   {config.local&&<button className="primary" disabled={busy} onClick={()=>run(login)}>{L('로컬 체험 시작','Start local demo')} <ArrowRight size={16}/></button>}
   {config.local&&<p className="small muted">{L('로컬 체험은 공유 테스트 계정입니다. 실제 민감정보 대신 예시 글로 확인해주세요.','The local demo uses a shared test account. Use sample writing, not sensitive information.')}</p>}</section>;
@@ -189,6 +191,7 @@ function App(){
     <section className="home-intro"><h1 className="sr-only">{L('iwill — 유언장 작성과 관리','iwill — Write and manage your will')}</h1>
      <img className="hero-logo" src="/favicon.svg?v=heart" alt="" width="120" height="120"/>
      <p className="lede intro-copy">{en?<>iwill is a web service for <a href="#write">writing</a>, updating, and regularly <a href="#versions">reviewing your will</a>.</>:<>iwill은 유언장을 <a href="#write">작성하고</a> 수정하며, 정기적으로 <a href="#versions">다시 읽을 수 있는</a> 웹서비스입니다.</>}</p>
+     <p className="muted">{L('거창한 유언장이 아니어도 괜찮습니다. 전하고 싶은 편지나 일상의 생각을 적고 시간이 지난 뒤 다시 꺼내 읽어보세요. 수신인과 자동 전달은 필요할 때 설정할 수 있습니다.','It doesn’t have to be a formal will. Write a letter or everyday thoughts you want to revisit over time—recipients and automatic sharing are optional.')}</p>
     </section>
     <section className="home-section" id="how"><h2>{L('사용 방법','How it works')}</h2><p>{L('유언장을 작성하고 ‘새 유언장 저장’을 눌러보세요. 필요할 때 수신인과 자동 전달을 설정하세요.','Write your will and select “Save new will”. Set recipients and automatic sharing when you need them.')}</p>
      <ol className="steps-panel">{[[L('유언장 작성','Write your will'),L('작성 중인 내용은 이 브라우저에 자동 저장됩니다. 유언장을 저장하면 다시 읽거나 편지지로 볼 수 있습니다.','Your draft saves in this browser. Save a will to revisit it or view it on letter paper.')],[L('정기적으로 다시 읽기','Revisit your writing'),L('글을 저장한 뒤 원하는 주기를 고르면 내 이메일로 저장 목록 링크가 도착합니다. 글은 메일에 담지 않습니다.','Choose a schedule after saving. We’ll email you a link to your saved writing, without the text itself.')],[L('수신인 설정','Set recipients'),L('초대 링크를 받은 사람이 수신에 동의하고 패스키를 등록합니다. 지금 글이 공개되지는 않습니다.','The recipient accepts the invitation and registers a passkey. Your writing is not revealed now.')],[L('자동 전달 설정','Set up automatic sharing'),L('저장한 유언장과 무응답 기한을 선택합니다. 자동 전달을 켜면 선택한 글만 암호화해 서버에 보관합니다.','Choose a saved will and inactivity period. Enabling sharing uploads only that will, encrypted on your device.')]].map(([title,body],i)=><li key={i}><span className="step-number">0{i+1}</span><div><a href={['#write','#settings','#people','#settings'][i]}>{title}</a><p>{body}</p></div></li>)}</ol>

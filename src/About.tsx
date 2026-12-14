@@ -29,7 +29,7 @@ export function About({en,restricted=true}:{en:boolean;restricted?:boolean}) {
    <p>{text('글은 사용하는 브라우저에 저장됩니다. 암호화 동기화를 연결하면 저장본과 수정 초안을 다른 기기에서도 이어 쓸 수 있습니다. 자동 전달을 켜면 전달할 저장본을 별도로 암호화해 보관합니다. 이메일에는 안내와 링크만 담고, 수신인은 전달 조건이 충족된 뒤 패스키로 글을 엽니다.','Writing stays in your browser. Connect encrypted sync to continue saved wills and revision drafts on other devices. Automatic sharing keeps a separately encrypted copy of the save to be shared. Emails contain notices and links only. Recipients open the writing with a passkey after sharing conditions are met.')}{restricted&&text(' 현재는 초대받은 계정과 승인된 수신 주소로 이용할 수 있습니다.',' Access is currently limited to invited accounts and approved recipient addresses.')}</p>
    <p>{text('법적 효력이 있는 유언장 작성을 보장하지 않습니다. 위 사례와 기관은 참고 자료이며 iwill과 제휴하거나 이 프로젝트를 보증하지 않습니다.','iwill does not guarantee that a document is a legally valid will. The organizations above are references, not partners or endorsers of this project.')}</p>
   </section>
-  <p className="small muted">{text('운영: 이태규 · iwill','Operated by Taegyu Lee · iwill')} · <a href="mailto:hello@iwill.email">hello@iwill.email</a></p>
+  <p className="small muted">{text('운영: 이태규 · iwill','Operated by Taegyu Lee · iwill')} · <a href="mailto:hello@iwill.email">hello@iwill.email</a> · <a href="https://github.com/postmelee/iwill-open" target="_blank" rel="noreferrer">{text('소스 코드 (GitHub)','Source code (GitHub)')}</a></p>
   <section id="about-i-will" aria-labelledby="about-i-will-title">
    <h2 id="about-i-will-title">I Will</h2>
    {videoLoaded?<iframe className="about-music-video"
